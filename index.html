@@ -51,17 +51,17 @@ main.innerHTML=hero('Mi evolución','Observa tus cambios a lo largo del curso.')
 function calendar(){main.innerHTML=hero('Mi calendario','Elige un viernes para registrar o revisar tu semana.')+'<article>La cifra inferior indica la carga percibida sobre 100. El 4 de septiembre es opcional. Las semanas futuras están bloqueadas.</article><div class="month">'+[...new Set(weeks.map(month))].map(m=>`<article><h3 style="text-transform:capitalize">${fmt(m+'-01',{month:'long',year:'numeric'})}</h3>${weeks.filter(d=>month(d)===m).map(d=>{let v=db[d]?icp(db[d].a):null;return `<button style="background:${v==null?'white':['#def1e7','#f7edc9','#fbdcc2','#f8cfd8'][Math.min(3,Math.floor(v/25))]}" ${available.includes(d)?'':'disabled'} onclick="go(0,'${d}')">${d.slice(-2)}<b>${v??'—'}</b></button>`}).join('')}</article>`).join('')+'</div>'}
 function journal(){main.innerHTML=hero('Mi diario','Tus notas quedan fuera del informe para el centro.')+(rows().reverse().map(d=>`<article><div class="line"><h3>${fmt(d)}</h3><button onclick="go(0,'${d}');$('details').open=true;$('#note').focus()">Editar reflexión</button></div><p class="note">${esc(db[d].note)||'Sin reflexión escrita.'}</p><small>Carga · ${db[d].g[0].join(', ')||'—'}<br>Ayudas · ${db[d].g[1].join(', ')||'—'}</small><p><button onclick="removeWeek('${d}')">Borrar semana</button></p></article>`).join('')||'<article>Guarda tu primera semana para iniciar el diario. Puedes añadir una nota en «Factores y reflexión personal».</article>')}
 function removeWeek(d){if(confirm('¿Borrar todo el registro de '+fmt(d)+'?')){let copy={...db};delete copy[d];if(persist(copy))journal()}}
-const profileKey=key+'.profile',jobs=['Docente','Responsable DOP','Responsable DOE','Equipo directivo','PAS'],levels=['Infantil','Primaria','Secundaria y Bachillerato']
+const profileKey=key+'.profile',jobs=['Docente','Tutor/a','Responsable DOP','Responsable DOE','Equipo directivo','PAS'],levels=['Infantil','Primaria','Secundaria y Bachillerato']
 let profile=null
-const teaches=job=>jobs.slice(0,3).includes(job)
+const teaches=job=>jobs.slice(0,4).includes(job)
 function setup(){
 $('nav').innerHTML=''
 main.innerHTML=hero('Mi perfil','Configura tu radar de bienestar para este curso.')+`<article id="profile"><h2>¿Cuál es tu cargo?</h2>
 <form onsubmit="saveProfile(event)">
 <label for="job">Cargo en el centro</label>
-<select id="job" required onchange="stageField()"><option value="">Elige tu cargo</option>${jobs.map((j,i)=>'<option value="'+j+'">'+[j,j,j,'Dirección · Equipo directivo','PAS · Administración y servicios'][i]+'</option>').join('')}</select>
+<select id="job" required onchange="stageField()"><option value="">Elige tu cargo</option>${jobs.map((j,i)=>'<option value="'+j+'">'+[j,j,j,j,'Dirección · Equipo directivo','PAS · Administración y servicios'][i]+'</option>').join('')}</select>
 <div id="levelBox" hidden><label for="level">Etapa en la que impartes clase</label><select id="level"><option value="">Elige tu etapa</option>${levels.map(l=>'<option>'+l+'</option>').join('')}</select></div>
-<p>Tu perfil se guarda en este navegador. Si compartes el Excel del centro, tu cargo y, si das clase como docente o responsable de departamento, tu etapa aparecerán en todas las semanas del informe.</p>
+<p>Tu perfil se guarda en este navegador. Si compartes el Excel del centro, tu cargo y, si das clase como docente, tutor/a o responsable de departamento, tu etapa aparecerán en todas las semanas del informe.</p>
 <p>Puedes cambiar estos datos en «Mis datos». El diario es privado.</p>
 <button class="primary">${profile?'Guardar cambios':'Continuar a mi semana'}</button> ${profile?'<button type="button" onclick="go(4)">Cancelar</button>':''}</form></article>`
 $('#job').value=profile?.job||''
