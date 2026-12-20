@@ -52,17 +52,17 @@ h2{font:bold 1.5em Georgia,serif;color:#70182e}
 <input type="file" id="pick" hidden multiple accept=".xlsx" style="display:none">
 <p id="intro">Selecciona los archivos <b>JVS-centro.xlsx</b> de una o varias personas. Los datos se procesan solo en esta pestaña y se pierden al recargarla. Conserva los originales en un lugar seguro.</p>
 <div id="msg" role="status"></div>
-<section id="empty"><svg width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#881630" stroke-width="2"><circle cx="42" cy="42" r="40" fill="#faf0f1" stroke="none"/><rect x="21" y="21" width="42" height="42" rx="8"/><path d="M31 53V41m11 12V30m11 23V36" stroke-width="5" stroke-linecap="round"/></svg><h2>Empieza con un Excel por persona</h2><p>En el radar personal, abre «Mis datos» y elige «Revisar antes de descargar» y «Descargar Excel del centro».<br>El perfil y la etapa se leen del Excel. Puedes completar el departamento al importar.</p><button onclick="demo()">Explorar con datos ficticios</button></section>
-<details id="files" hidden><summary id="count"></summary><p>Usa códigos sin nombres. Comprueba el perfil y la etapa. Si el Excel es antiguo, complétalos aquí. Para actualizar un historial, elimina primero la versión anterior. Comprueba los posibles duplicados antes de imprimir.</p><div class="scroll"><table><thead><tr><th>Archivo</th><th>Código</th><th>Perfil</th><th>Etapa</th><th>Departamento</th><th>Semanas</th><th></th></tr></thead><tbody id="list"></tbody></table></div><br><button onclick="if(confirm('¿Vaciar toda la sesión?'))resetAll()">Vaciar sesión</button></details>
+<section id="empty"><svg width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#881630" stroke-width="2"><circle cx="42" cy="42" r="40" fill="#faf0f1" stroke="none"/><rect x="21" y="21" width="42" height="42" rx="8"/><path d="M31 53V41m11 12V30m11 23V36" stroke-width="5" stroke-linecap="round"/></svg><h2>Empieza con un Excel por persona</h2><p>En el radar personal, abre «Mis datos» y elige «Revisar antes de descargar» y «Descargar Excel del centro».<br>El perfil y la etapa se leen del Excel.</p><button onclick="demo()">Explorar con datos ficticios</button></section>
+<details id="files" hidden><summary id="count"></summary><p>Usa códigos sin nombres. Comprueba el perfil y la etapa. Si el Excel es antiguo, complétalos aquí. Para actualizar un historial, elimina primero la versión anterior. Comprueba los posibles duplicados antes de imprimir.</p><div class="scroll"><table><thead><tr><th>Archivo</th><th>Código</th><th>Perfil</th><th>Etapa</th><th>Semanas</th><th></th></tr></thead><tbody id="list"></tbody></table></div><br><button onclick="if(confirm('¿Vaciar toda la sesión?'))resetAll()">Vaciar sesión</button></details>
 <div id="report" hidden><h2 id="banner"></h2><section><div id="filters" class="filters"></div><br><button onclick="refresh(true)">Quitar filtros</button></section><div id="results"></div></div>
 <small>Uso interno. Los grupos pequeños pueden identificar a personas. Comparte únicamente informes agregados que preserven su privacidad.</small></main>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
-const roles=['Sin asignar','Docente','Tutor/a','Equipo directivo','Responsable DOP','Responsable DOE','PAS'],stages=['Sin asignar','Infantil','Primaria','Secundaria y Bachillerato','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','dept','code'],labels=['Perfil','Etapa','Departamento','Persona','Desde','Hasta']
+const roles=['Sin asignar','Docente','Tutor/a','Equipo directivo','Responsable DOP','Responsable DOE','PAS'],stages=['Sin asignar','Infantil','Primaria','Secundaria y Bachillerato','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','code'],labels=['Perfil','Etapa','Persona','Desde','Hasta']
 let people=[],seq=0,fake=false
 const opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
-function add(name,rows,role=roles[0],stage=stages[0],dept=''){while(people.some(p=>p.code.toLowerCase()==='p'+String(seq+1).padStart(3,'0')))seq++;people.push({name,rows,role,stage,dept,code:'P'+String(++seq).padStart(3,'0')})}
+function add(name,rows,role=roles[0],stage=stages[0]){while(people.some(p=>p.code.toLowerCase()==='p'+String(seq+1).padStart(3,'0')))seq++;people.push({name,rows,role,stage,code:'P'+String(++seq).padStart(3,'0')})}
 const noStage=r=>['PAS','Equipo directivo'].includes(r)
 function read(buf){
 const book=XLSX.read(buf,{type:'array',sheets:0}),sheet=book.Sheets[book.SheetNames[0]]
@@ -118,30 +118,30 @@ refresh()
 function render(){
 $('empty').hidden=!!people.length;$('files').hidden=$('pdf').hidden=$('report').hidden=!people.length
 $('count').textContent='Archivos y clasificación ('+people.length+')'
-$('list').innerHTML=people.map((p,i)=>'<tr><td>'+esc(p.name)+'</td>'+['code','role','stage','dept'].map(k=>'<td>'+(['role','stage'].includes(k)?`<select ${k==="stage"&&noStage(p.role)?"disabled":""} onchange="edit(${i},'${k}',this)">${opts(k==='role'?roles:noStage(p.role)?['No procede']:stages.slice(0,-1),p[k])}</select>`:`<input maxlength="50" value="${esc(p[k])}" placeholder="Sin asignar" onchange="edit(${i},'${k}',this)">`)+'</td>').join('')+'<td>'+p.rows.length+'</td><td><button onclick="people.splice('+i+',1);render()">Eliminar</button></td></tr>').join('')
+$('list').innerHTML=people.map((p,i)=>'<tr><td>'+esc(p.name)+'</td>'+['code','role','stage'].map(k=>'<td>'+(['role','stage'].includes(k)?`<select ${k==="stage"&&noStage(p.role)?"disabled":""} onchange="edit(${i},'${k}',this)">${opts(k==='role'?roles:noStage(p.role)?['No procede']:stages.slice(0,-1),p[k])}</select>`:`<input maxlength="50" value="${esc(p[k])}" placeholder="Sin asignar" onchange="edit(${i},'${k}',this)">`)+'</td>').join('')+'<td>'+p.rows.length+'</td><td><button onclick="people.splice('+i+',1);render()">Eliminar</button></td></tr>').join('')
 refresh(true)
 }
 const val=(p,k)=>p[k]||'Sin asignar',unique=a=>[...new Set(a)].sort(),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,fmt=x=>x==null?'—':x.toFixed(1).replace('.',',')
 function refresh(clear=false){
 let dates=unique(people.flatMap(p=>p.rows.map(r=>r[0])))
-$('filters').innerHTML=labels.map((l,i)=>'<label>'+l+'<select id="f'+i+'" onchange="draw()"><option value="">'+(i<4?'Todos':'Todo el curso')+'</option>'+opts(i<4?unique(people.map(p=>val(p,keys[i]))):dates,clear?'':$('f'+i)?.value)+'</select></label>').join('')
+$('filters').innerHTML=labels.map((l,i)=>'<label>'+l+'<select id="f'+i+'" onchange="draw()"><option value="">'+(i<keys.length?'Todos':'Todo el curso')+'</option>'+opts(i<keys.length?unique(people.map(p=>val(p,keys[i]))):dates,clear?'':$('f'+i)?.value)+'</select></label>').join('')
 draw()
 }
 const score=(a,j)=>avg(a.map(p=>avg(p.rows.map(r=>r[j]).filter(Number.isFinite))).filter(Number.isFinite))
 function bars(a,max){return a.map(([l,x])=>'<div class="bar"><span>'+esc(l)+'</span><div><i style="width:'+100*x/max+'%"></i></div><b>'+fmt(x)+'</b></div>').join('')||'Sin respuestas'}
 function draw(){
-let f=labels.map((_,i)=>$('f'+i).value),a=people.filter(p=>keys.every((k,i)=>!f[i]||f[i]===val(p,k))).map(p=>({...p,rows:p.rows.filter(r=>(!f[4]||r[0]>=f[4])&&(!f[5]||r[0]<=f[5]))})).filter(p=>p.rows.length),rows=a.flatMap(p=>p.rows),dates=unique(rows.map(r=>r[0]))
+let f=labels.map((_,i)=>$('f'+i).value),a=people.filter(p=>keys.every((k,i)=>!f[i]||f[i]===val(p,k))).map(p=>({...p,rows:p.rows.filter(r=>(!f[3]||r[0]>=f[3])&&(!f[4]||r[0]<=f[4]))})).filter(p=>p.rows.length),rows=a.flatMap(p=>p.rows),dates=unique(rows.map(r=>r[0]))
 $('banner').textContent=fake?'Demostración · Datos ficticios':'Resultados de la selección'
 if(!a.length){$('results').innerHTML='<section>Sin datos para estos filtros. Revisa las fechas o quita los filtros.</section>';return}
 let html='<section class="filters">'+['Personas','Registros','Semanas','Carga media / 100'].map((l,i)=>'<div>'+l+'<div class="stat">'+[a.length,rows.length,dates.length,fmt(score(a,6))][i]+'</div></div>').join('')+'</section><p>Cada persona pesa lo mismo en las medias del periodo. El apoyo sin respuesta se excluye. Una carga mayor indica más carga percibida.</p>'
 html+='<div class="grid"><section><h2>Indicadores · 1 a 5</h2>'+bars(dims.map((l,i)=>[l,score(a,i+1)]),5)+'</section><section><h2>Carga semanal · sobre 100</h2><div style="max-height:300px;overflow:auto">'+bars(dates.map(d=>{let b=rows.filter(r=>r[0]===d);return [d.slice(5).split('-').reverse().join('/')+' · '+b.length+' pers.',avg(b.map(r=>r[6]))]}),100)+'</div></section></div>'
-keys.forEach((k,i)=>{html+='<section class="'+(i===3?'personal':'')+'"><h2>'+labels[i]+'</h2><div class="scroll"><table><tr>'+[labels[i],'Personas','Registros','Carga',...dims].map(l=>'<th>'+l+'</th>').join('')+'</tr>'+unique(a.map(p=>val(p,k))).map(l=>{let b=a.filter(p=>val(p,k)===l);return '<tr><td>'+esc(l)+'</td><td>'+b.length+'</td><td>'+b.flatMap(p=>p.rows).length+'</td>'+[6,1,2,3,4,5].map(j=>'<td>'+fmt(score(b,j))+'</td>').join('')+'</tr>'}).join('')+'</table></div></section>'})
+keys.forEach((k,i)=>{html+='<section class="'+(k==='code'?'personal':'')+'"><h2>'+labels[i]+'</h2><div class="scroll"><table><tr>'+[labels[i],'Personas','Registros','Carga',...dims].map(l=>'<th>'+l+'</th>').join('')+'</tr>'+unique(a.map(p=>val(p,k))).map(l=>{let b=a.filter(p=>val(p,k)===l);return '<tr><td>'+esc(l)+'</td><td>'+b.length+'</td><td>'+b.flatMap(p=>p.rows).length+'</td>'+[6,1,2,3,4,5].map(j=>'<td>'+fmt(score(b,j))+'</td>').join('')+'</tr>'}).join('')+'</table></div></section>'})
 html+='<div class="grid">'+[7,8].map(j=>{let m=new Map;for(let r of rows)for(let s of new Set(r[j].split(',').map(x=>x.trim()).filter(Boolean)))m.set(s,(m.get(s)||0)+1);return '<section><h2>'+head[j]+'</h2><small>% de registros que lo mencionan</small>'+bars([...m].sort((a,b)=>b[1]-a[1]).map(([l,n])=>[l,100*n/rows.length]),100)+'</section>'}).join('')+'</div>'
 $('results').innerHTML=html
 }
 function demo(){
 resetAll();fake=true
-for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,2,1,2,3,4,5,6][i]],stages[[1,2,3,3,4,2,3,4][i]],['Infantil','Primaria','Ciencias','Lenguas','Dirección','Ciencias','Lenguas','Administración'][i])
+for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,2,1,2,3,4,5,6][i]],stages[[1,2,3,3,4,2,3,4][i]])
 $('files').open=false;render()
 }
 </script></html>
