@@ -59,7 +59,7 @@ h2{font:bold 1.5em Georgia,serif;color:#70182e}
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
-const roles=['Sin asignar','Docente','Equipo directivo','Responsable de departamento','PAS','Otro'],stages=['Sin asignar','Infantil','Primaria','ESO','Bachillerato','FP','Varias etapas','Transversal','Otra','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','dept','code'],labels=['Perfil','Etapa','Departamento','Persona','Desde','Hasta']
+const roles=['Sin asignar','Docente','Equipo directivo','Responsable DOP','Responsable DOE','PAS'],stages=['Sin asignar','Infantil','Primaria','Secundaria y Bachillerato','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','dept','code'],labels=['Perfil','Etapa','Departamento','Persona','Desde','Hasta']
 let people=[],seq=0,fake=false
 const opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
 function add(name,rows,role=roles[0],stage=stages[0],dept=''){while(people.some(p=>p.code.toLowerCase()==='p'+String(seq+1).padStart(3,'0')))seq++;people.push({name,rows,role,stage,dept,code:'P'+String(++seq).padStart(3,'0')})}
@@ -74,7 +74,7 @@ const modern=JSON.stringify(h)===JSON.stringify([...head,'Cargo','Etapa'])
 if(!rows.length||(!modern&&JSON.stringify(h)!==JSON.stringify(head)))throw Error('Faltan datos o cabeceras del Radar JVS.')
 if(modern){
 let [role,stage]=rows[0].slice(9)
-if(!roles.slice(1,5).includes(role)||rows.some(r=>r[9]!==role||r[10]!==stage)||(noStage(role)?stage!=='':!stages.slice(1,-1).includes(stage)))throw Error('Revisa el cargo y la etapa.')
+if(![...roles.slice(1),'Responsable de departamento'].includes(role)||rows.some(r=>r[9]!==role||r[10]!==stage)||(noStage(role)?stage!=='':![...stages.slice(1,-1),'ESO','Bachillerato','FP','Varias etapas','Transversal','Otra'].includes(stage)))throw Error('Revisa el cargo y la etapa.')
 }
 let seen=new Set()
 for(let r of rows){
@@ -95,6 +95,9 @@ if(f.size>2000000)throw Error('Supera 2 MB.')
 let rows=read(await f.arrayBuffer())
 if(people.some(p=>JSON.stringify(p.rows)===JSON.stringify(rows))&&!confirm(f.name+' coincide con un historial ya cargado. ¿Es otra persona distinta?'))continue
 let [role,stage]=rows[0].slice(9)
+if(['ESO','Bachillerato'].includes(stage))stage=stages[3]
+if(stage&&!stages.includes(stage))stage=stages[0]
+if(role==='Responsable de departamento'){role=roles[0];errors.push(f.name+' · Selecciona Responsable DOP o Responsable DOE.')}
 add(f.name,rows,role,noStage(role)?'No procede':stage);n++
 }catch(err){errors.push(f.name+' · '+err.message)}
 $('msg').textContent=n+' archivos añadidos. '+errors.join('\n')
@@ -138,7 +141,7 @@ $('results').innerHTML=html
 }
 function demo(){
 resetAll();fake=true
-for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,1,1,1,2,3,3,4][i]],stages[[1,2,3,4,9,3,4,9][i]],['Infantil','Primaria','Ciencias','Lenguas','Dirección','Ciencias','Lenguas','Administración'][i])
+for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,1,1,1,2,3,4,5][i]],stages[[1,2,3,3,4,2,3,4][i]],['Infantil','Primaria','Ciencias','Lenguas','Dirección','Ciencias','Lenguas','Administración'][i])
 $('files').open=false;render()
 }
 </script></html>
