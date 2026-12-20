@@ -52,30 +52,36 @@ h2{font:bold 1.5em Georgia,serif;color:#70182e}
 <input type="file" id="pick" hidden multiple accept=".xlsx" style="display:none">
 <p id="intro">Selecciona los archivos <b>JVS-centro.xlsx</b> de una o varias personas. Los datos se procesan solo en esta pestaña y se pierden al recargarla. Conserva los originales en un lugar seguro.</p>
 <div id="msg" role="status"></div>
-<section id="empty"><svg width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#881630" stroke-width="2"><circle cx="42" cy="42" r="40" fill="#faf0f1" stroke="none"/><rect x="21" y="21" width="42" height="42" rx="8"/><path d="M31 53V41m11 12V30m11 23V36" stroke-width="5" stroke-linecap="round"/></svg><h2>Empieza con un Excel por persona</h2><p>En el radar personal, abre «Mis datos» y elige «Revisar antes de descargar» y «Descargar Excel del centro».<br>Después podrás asignar perfil, etapa y departamento a cada archivo.</p><button onclick="demo()">Explorar con datos ficticios</button></section>
-<details id="files" hidden><summary id="count"></summary><p>Usa códigos sin nombres. Asigna un perfil principal por persona. Para actualizar un historial, elimina primero la versión anterior. Comprueba los posibles duplicados antes de imprimir.</p><div class="scroll"><table><thead><tr><th>Archivo</th><th>Código</th><th>Perfil</th><th>Etapa</th><th>Departamento</th><th>Semanas</th><th></th></tr></thead><tbody id="list"></tbody></table></div><br><button onclick="if(confirm('¿Vaciar toda la sesión?'))resetAll()">Vaciar sesión</button></details>
+<section id="empty"><svg width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#881630" stroke-width="2"><circle cx="42" cy="42" r="40" fill="#faf0f1" stroke="none"/><rect x="21" y="21" width="42" height="42" rx="8"/><path d="M31 53V41m11 12V30m11 23V36" stroke-width="5" stroke-linecap="round"/></svg><h2>Empieza con un Excel por persona</h2><p>En el radar personal, abre «Mis datos» y elige «Revisar antes de descargar» y «Descargar Excel del centro».<br>El perfil y la etapa se leen del Excel. Puedes completar el departamento al importar.</p><button onclick="demo()">Explorar con datos ficticios</button></section>
+<details id="files" hidden><summary id="count"></summary><p>Usa códigos sin nombres. Comprueba el perfil y la etapa. Si el Excel es antiguo, complétalos aquí. Para actualizar un historial, elimina primero la versión anterior. Comprueba los posibles duplicados antes de imprimir.</p><div class="scroll"><table><thead><tr><th>Archivo</th><th>Código</th><th>Perfil</th><th>Etapa</th><th>Departamento</th><th>Semanas</th><th></th></tr></thead><tbody id="list"></tbody></table></div><br><button onclick="if(confirm('¿Vaciar toda la sesión?'))resetAll()">Vaciar sesión</button></details>
 <div id="report" hidden><h2 id="banner"></h2><section><div id="filters" class="filters"></div><br><button onclick="refresh(true)">Quitar filtros</button></section><div id="results"></div></div>
 <small>Uso interno. Los grupos pequeños pueden identificar a personas. Comparte únicamente informes agregados que preserven su privacidad.</small></main>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
-const roles=['Sin asignar','Docente','Equipo directivo','Responsable de departamento','PAS','Otro'],stages=['Sin asignar','Infantil','Primaria','ESO','Bachillerato','FP','Varias etapas','Transversal','Otra'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','dept','code'],labels=['Perfil','Etapa','Departamento','Persona','Desde','Hasta']
+const roles=['Sin asignar','Docente','Equipo directivo','Responsable de departamento','PAS','Otro'],stages=['Sin asignar','Infantil','Primaria','ESO','Bachillerato','FP','Varias etapas','Transversal','Otra','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','dept','code'],labels=['Perfil','Etapa','Departamento','Persona','Desde','Hasta']
 let people=[],seq=0,fake=false
 const opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
 function add(name,rows,role=roles[0],stage=stages[0],dept=''){while(people.some(p=>p.code.toLowerCase()==='p'+String(seq+1).padStart(3,'0')))seq++;people.push({name,rows,role,stage,dept,code:'P'+String(++seq).padStart(3,'0')})}
+const noStage=r=>['PAS','Equipo directivo'].includes(r)
 function read(buf){
 const book=XLSX.read(buf,{type:'array',sheets:0}),sheet=book.Sheets[book.SheetNames[0]]
 if(book.SheetNames.length!==1||!sheet||!sheet['!ref'])throw Error('Se necesita el Excel del centro.')
 let range=XLSX.utils.decode_range(sheet['!ref'])
-if(range.e.c>8||range.e.r>100)throw Error('Formato no admitido. Usa el Excel del centro sin diario privado.')
+if(range.e.c>10||range.e.r>100)throw Error('Formato no admitido. Usa el Excel del centro sin diario privado.')
 let [h,...rows]=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:false})
-if(!rows.length||JSON.stringify(h)!==JSON.stringify(head))throw Error('Faltan datos o cabeceras del Radar JVS.')
+const modern=JSON.stringify(h)===JSON.stringify([...head,'Cargo','Etapa'])
+if(!rows.length||(!modern&&JSON.stringify(h)!==JSON.stringify(head)))throw Error('Faltan datos o cabeceras del Radar JVS.')
+if(modern){
+let [role,stage]=rows[0].slice(9)
+if(!roles.slice(1,5).includes(role)||rows.some(r=>r[9]!==role||r[10]!==stage)||(noStage(role)?stage!=='':!stages.slice(1,-1).includes(stage)))throw Error('Revisa el cargo y la etapa.')
+}
 let seen=new Set()
 for(let r of rows){
 let d=r[0],date=new Date(d+'T00:00:00Z')
 if(!/^\d{4}-\d\d-\d\d$/.test(d)||date.getUTCDay()!==5||date.toISOString().slice(0,10)!==d||seen.has(d)||d<'2026-09-04'||d>'2027-06-18')throw Error('Viernes incorrecto o repetido.')
 seen.add(d)
-if(!r.slice(1,6).every((x,i)=>i===4&&x===''||Number.isInteger(x)&&x>=1&&x<=5)||r[6]!==Math.round((9-r[1]+r[2]-r[3])*100/12)||r.slice(7).some(x=>typeof x!=='string'||x.length>500))throw Error('Valores incompatibles en '+d)
+if(!r.slice(1,6).every((x,i)=>i===4&&x===''||Number.isInteger(x)&&x>=1&&x<=5)||r[6]!==Math.round((9-r[1]+r[2]-r[3])*100/12)||r.slice(7,9).some(x=>typeof x!=='string'||x.length>500))throw Error('Valores incompatibles en '+d)
 }
 return rows.sort((a,b)=>a[0].localeCompare(b[0]))
 }
@@ -88,7 +94,8 @@ for(let f of files)try{
 if(f.size>2000000)throw Error('Supera 2 MB.')
 let rows=read(await f.arrayBuffer())
 if(people.some(p=>JSON.stringify(p.rows)===JSON.stringify(rows))&&!confirm(f.name+' coincide con un historial ya cargado. ¿Es otra persona distinta?'))continue
-add(f.name,rows);n++
+let [role,stage]=rows[0].slice(9)
+add(f.name,rows,role,noStage(role)?'No procede':stage);n++
 }catch(err){errors.push(f.name+' · '+err.message)}
 $('msg').textContent=n+' archivos añadidos. '+errors.join('\n')
 $('files').open=true;render()
@@ -97,12 +104,18 @@ function resetAll(){people=[];seq=0;fake=false;$('msg').textContent='';render()}
 function edit(i,k,el){
 let v=el.value.trim()
 if(k==='code'&&(!v||people.some((p,j)=>j!==i&&p.code.toLowerCase()===v.toLowerCase()))){el.value=people[i].code;alert('Usa un código único.');return}
-people[i][k]=v;el.value=v;refresh()
+people[i][k]=v;el.value=v
+if(k==='role'){
+if(noStage(v))people[i].stage='No procede'
+else if(people[i].stage==='No procede')people[i].stage=stages[0]
+return render()
+}
+refresh()
 }
 function render(){
 $('empty').hidden=!!people.length;$('files').hidden=$('pdf').hidden=$('report').hidden=!people.length
 $('count').textContent='Archivos y clasificación ('+people.length+')'
-$('list').innerHTML=people.map((p,i)=>'<tr><td>'+esc(p.name)+'</td>'+['code','role','stage','dept'].map(k=>'<td>'+(['role','stage'].includes(k)?`<select onchange="edit(${i},'${k}',this)">${opts(k==='role'?roles:stages,p[k])}</select>`:`<input maxlength="50" value="${esc(p[k])}" placeholder="Sin asignar" onchange="edit(${i},'${k}',this)">`)+'</td>').join('')+'<td>'+p.rows.length+'</td><td><button onclick="people.splice('+i+',1);render()">Eliminar</button></td></tr>').join('')
+$('list').innerHTML=people.map((p,i)=>'<tr><td>'+esc(p.name)+'</td>'+['code','role','stage','dept'].map(k=>'<td>'+(['role','stage'].includes(k)?`<select ${k==="stage"&&noStage(p.role)?"disabled":""} onchange="edit(${i},'${k}',this)">${opts(k==='role'?roles:noStage(p.role)?['No procede']:stages.slice(0,-1),p[k])}</select>`:`<input maxlength="50" value="${esc(p[k])}" placeholder="Sin asignar" onchange="edit(${i},'${k}',this)">`)+'</td>').join('')+'<td>'+p.rows.length+'</td><td><button onclick="people.splice('+i+',1);render()">Eliminar</button></td></tr>').join('')
 refresh(true)
 }
 const val=(p,k)=>p[k]||'Sin asignar',unique=a=>[...new Set(a)].sort(),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,fmt=x=>x==null?'—':x.toFixed(1).replace('.',',')
@@ -125,7 +138,7 @@ $('results').innerHTML=html
 }
 function demo(){
 resetAll();fake=true
-for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,1,1,1,2,3,3,4][i]],stages[[1,2,3,4,7,3,4,7][i]],['Infantil','Primaria','Ciencias','Lenguas','Dirección','Ciencias','Lenguas','Administración'][i])
+for(let i=0;i<8;i++)add('Ejemplo '+(i+1),['04','11','18','25'].map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return ['2026-09-'+d,e,s,m,2+j,3+i%3,Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,1,1,1,2,3,3,4][i]],stages[[1,2,3,4,9,3,4,9][i]],['Infantil','Primaria','Ciencias','Lenguas','Dirección','Ciencias','Lenguas','Administración'][i])
 $('files').open=false;render()
 }
 </script></html>
