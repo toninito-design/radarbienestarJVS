@@ -1,0 +1,206 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.sheetjs.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Análisis · Radar de Bienestar JVS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5f2;color:#332830;font:15px/1.5 system-ui}main,header{width:min(1140px,93%);margin:auto}header,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:21px 0;border-bottom:1px solid #ded8d6}b,a,h3{color:#881630}a{text-decoration:none}strong{background:#881630;color:white;padding:8px 11px;border-radius:10px}h1{font-size:clamp(28px,5vw,41px);letter-spacing:-1.6px;margin:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:12px;letter-spacing:2px;margin:0}p{margin:6px 0 14px}small,label,p{color:#675d62}label,small{font-size:13px}section,details{background:white;border:1px solid #e6dfdc;border-radius:17px;padding:21px;margin-bottom:16px;min-width:0}button,input,select{background:white;font:inherit;color:inherit;padding:10px;border:1px solid #dcd3d5;border-radius:9px;max-width:100%}select,input{display:block;width:100%;margin-top:5px;color:#332830}button,summary,select{cursor:pointer}button,summary{font-weight:600}button:hover{border-color:#881630}.primary{background:#881630;color:white;padding:13px 20px}.grid,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}.stat{font-size:32px;font-weight:650;letter-spacing:-1px}.bar{margin:15px 0;flex-wrap:nowrap}.bar span{width:37%;overflow-wrap:anywhere}.bar div{flex:1;background:#f1eeec;border-radius:8px}.bar i{display:block;height:10px;border-radius:8px;background:#24776e}.bar b{min-width:44px;text-align:right}.scroll{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #eee}td input,td select{min-width:145px}summary{color:#881630}#msg{white-space:pre-line;color:#881630}main{padding:32px 0}#empty{text-align:center;padding:56px 18px;border:2px dashed #dbc8cb}svg{display:block;margin:auto auto 15px}#report section{break-inside:avoid}
+@media print{ .personal,header a,button,details,#msg,#intro,#empty{display:none!important}body{background:white;font-size:12px}.filters{display:flex;flex-wrap:wrap}section{padding:10px}#results .grid{display:block}#results .grid section div[style]{max-height:none!important;overflow:visible!important}td,th{padding:4px}.scroll{overflow:visible}*{print-color-adjust:exact}}
+
+body{color:#302935;font:clamp(16px,1.08vw,19px)/1.5 "Segoe UI",Arial,sans-serif;background:#f8f6f3}
+main,header{width:95%;max-width:1800px;margin:auto;padding:0}
+.mast{background:white;border-bottom:1px solid #ece3de}
+header{border:0;padding:clamp(14px,1.15vw,21px) 0;flex-wrap:nowrap}
+.identity{display:flex;align-items:center;gap:1em;font-size:clamp(15px,1.34vw,24px);font-weight:bold;line-height:1.4}
+.identity strong{background:#841b30;font:bold 1.5em Georgia,serif;letter-spacing:-.06em;width:2.68em;height:2.04em;display:grid;place-items:center;padding:0;border-radius:.5em .5em .5em .08em}
+.identity span{display:block;color:#716777;font-size:.9em;font-weight:400}
+.identity a{color:inherit}.identity a:hover{text-decoration:underline}
+header button{font-size:clamp(16px,1.24vw,22px);font-weight:500;white-space:nowrap;color:#594451;border-radius:.8em;padding:.7em 1em;border-color:#e8dddc}
+button:hover{background:#faf0ef}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:clamp(22px,2vw,36px);background:#70182e;padding:clamp(28px,2.25vw,42px) 2.7%;margin:clamp(18px,1.7vw,31px) 0;color:white}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-1}
+.hero h3{color:#ffdc8c;font-size:clamp(13px,1.02vw,18px);letter-spacing:.15em}
+.hero h1{font:normal clamp(38px,3.35vw,62px)/1.13 Georgia,serif;letter-spacing:-.045em;margin:.16em 0 .26em;-webkit-text-stroke:.012em}
+.hero p{font-size:clamp(17px,1.34vw,24px);margin:0;color:white}
+section,details,#empty{border:1px solid #eadfdc;border-radius:22px;padding:clamp(20px,2vw,36px)}
+h2{font:bold 1.5em Georgia,serif;color:#70182e}
+.bar i{background:#a44356}label,small{font-size:.87em}
+#pdf{float:right;margin-left:12px}#msg{clear:both}#intro{margin-bottom:24px}
+@media(max-width:760px){main,header{width:92%}.identity{font-size:14px;gap:8px}.identity strong{font-size:19px}.identity b{display:block}.identity span{font-size:12px}header button{font-size:14px;padding:10px}.hero{padding:24px 20px 116px}.hero svg{inset:auto 0 0 auto;width:165%;height:125px;mask-image:linear-gradient(transparent,black 30%)}.hero h1{font-size:clamp(29px,8.5vw,39px)}.hero p{font-size:16px}.hero h3{font-size:12px}#pdf{float:none;margin:0 0 15px}}
+@media(max-width:390px){.identity strong{font-size:16px}.identity{font-size:12px}header{gap:4px}header button{font-size:13px;padding:8px}}
+@media print{.hero{padding:14px}.hero h1{font-size:28px}.hero p,.hero svg{display:none}.identity a{display:inline}}
+.reading{border-top:5px solid #841b30;overflow-wrap:anywhere}.reading article{padding:16px;background:#faf6f3;border-radius:14px}.reading article:nth-child(4){background:#eff6f2}.reading article:nth-child(4) b{color:#246254}.reading p{margin:5px 0}.reading .grid{margin:16px 0}.reading small{display:block;margin-top:12px}@media print{#results .reading{break-inside:auto}.reading article{break-inside:avoid;margin:6px 0}}
+.period,.guide{margin:18px 0}.period strong{background:none;color:inherit;padding:0}.period button,.guide button{padding:14px 18px;font:inherit;font-weight:500;border-radius:15px}#terms{display:flex;gap:8px;flex-wrap:wrap}button.active{background:#841b30;color:white}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:1.15vw;margin-bottom:22px}.tile{background:white;border:1px solid #eae2db;border-radius:clamp(16px,1.8vw,32px);padding:1.55vw;text-align:left;color:var(--ink);font-size:clamp(15px,1.36vw,24px);min-width:0}.tile:hover,.tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);background:white}.tile em{display:block;color:#352931;font:normal clamp(34px,3.3vw,58px) Georgia,serif;margin-top:12px}.tile small{font:normal clamp(14px,1.14vw,20px) system-ui}.tile i{display:block;height:clamp(8px,.8vw,14px);border-radius:20px;background:#f1ede9}.tile i i{background:var(--ink)}.summary{background:#f3ece6}.summary,.plot{border-radius:28px;margin-bottom:22px}.summary p{margin:12px 0 0;color:inherit}.summary b,.plot h2{color:inherit}.summary,.guide,.period{font-size:clamp(16px,1.25vw,22px)}.plot h2{font:normal clamp(25px,2.1vw,38px) Georgia,serif;letter-spacing:-.04em;margin:0}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}.legend i{display:inline-block;width:.85em;height:.85em;border-radius:100%;margin-right:6px}.plot svg{width:100%;margin:0}.plot circle:hover{stroke:#302935;stroke-width:3}.plot output{display:block;min-height:2em;padding-top:8px}.guide{color:#706574}.period #pdf{margin:0}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr);gap:10px}.tile{padding:15px}.tile:first-child{grid-column:span 2}.guide span{flex:1}.period button,.guide button{padding:10px;font-size:14px}.plot{padding:14px}#terms{display:grid;grid-template-columns:1fr 1fr;width:100%}.plot svg{min-width:620px}}
+@media print{.cards{grid-template-columns:repeat(5,1fr)}.cards .tile{display:block!important;grid-column:auto;padding:8px;font-size:12px}.tile em{font-size:24px}.tile small{font-size:12px}.guide,#terms,.plot output{display:none}.plot svg{min-width:0}.plot{break-inside:avoid}}
+</style>
+<div class="mast"><header><div class="identity"><strong>JVS</strong><div><a href="./" title="Ir al radar personal">Radar de Bienestar</a> <b>/ Dirección</b><span>Julio Verne School</span></div></div><button onclick="document.getElementById('pick').click()">Importar lote</button></header></div>
+<main><div class="hero">
+<svg aria-hidden="true" viewBox="0 0 1695 230" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aa4459"/><stop offset="1" stop-color="#edb77b"/></linearGradient>
+<linearGradient id="fade"><stop offset=".38" stop-color="#70182e"/><stop offset=".8" stop-color="#70182e" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0L19 43 8 39 32 72 16 67 44 106H-44L-16 67 -32 72 -8 39 -19 43Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H1695V230H0Z"/>
+<ellipse cx="1383" cy="97" rx="79" ry="60" fill="#f9dc90"/>
+<path fill="#cd7c68" d="M980 150L1203 62 1286 118 1374 134 1551 72 1695 126V230H980Z"/>
+<path fill="#a64956" d="M555 102L970 52Q1190 151 1378 153L1695 83V230H555Z"/>
+<path fill="#7e243e" d="M530 230Q799 42 1210 155T1695 115V230Z"/>
+<path fill="#4e192d" d="M480 230Q792 123 1120 194T1695 112V230Z"/>
+<path fill="#f8cb8e" d="M1378 153Q1224 165 1369 176Q1423 186 1240 230H1120Q1435 191 1315 176Q1265 162 1378 153"/>
+<g fill="#4e192d"><use href="#pine" transform="translate(1002 143) scale(0.46)"/><use href="#pine" transform="translate(1027 119) scale(0.7)"/><use href="#pine" transform="translate(1052 97) scale(1)"/><use href="#pine" transform="translate(1098 143) scale(0.54)"/><use href="#pine" transform="translate(1510 139) scale(0.75)"/><use href="#pine" transform="translate(1533 107) scale(1)"/><use href="#pine" transform="translate(1561 143) scale(0.62)"/><use href="#pine" transform="translate(1590 110) scale(0.78)"/><use href="#pine" transform="translate(1629 72) scale(1)"/><use href="#pine" transform="translate(1667 105) scale(0.8)"/><use href="#pine" transform="translate(1690 73) scale(1)"/></g>
+<path fill="#4e192d" d="M1490 230L1580 188 1695 113V230Z"/>
+<path stroke="#672034" stroke-width="3" fill="none" d="M1203 38q14 0 20 8q5-11 20-11M1265 60q11 0 16 6q4-8 15-9M1271 23q8 0 13 6q2-6 10-8"/>
+<path fill="url(#fade)" d="M0 0H1695V230H0Z"/>
+</svg><h3>DIRECCIÓN　 /　 2026–2027</h3><h1>Análisis del bienestar</h1><p>Analiza los informes semanales de tu equipo.</p></div>
+
+<input type="file" id="pick" hidden multiple accept=".xlsx" style="display:none">
+<p id="intro">Selecciona los archivos <b>JVS-centro.xlsx</b> de una o varias personas. Los datos se procesan solo en esta pestaña y se pierden al recargarla. Conserva los originales en un lugar seguro.</p>
+<div id="msg" role="status"></div>
+<section id="empty"><svg width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#881630" stroke-width="2"><circle cx="42" cy="42" r="40" fill="#faf0f1" stroke="none"/><rect x="21" y="21" width="42" height="42" rx="8"/><path d="M31 53V41m11 12V30m11 23V36" stroke-width="5" stroke-linecap="round"/></svg><h2>Empieza con un Excel por persona</h2><p>En el radar personal, abre «Mis datos» y elige «Revisar antes de descargar» y «Descargar Excel del centro».<br>El perfil y la etapa se leen del Excel.</p><button onclick="demo()">Explorar con datos ficticios</button></section>
+<details id="files" hidden><summary id="count"></summary><p>Usa códigos sin nombres. Comprueba el perfil y la etapa. Si el Excel es antiguo, complétalos aquí. Para actualizar un historial, elimina primero la versión anterior. Comprueba los posibles duplicados antes de imprimir.</p><div class="scroll"><table><thead><tr><th>Archivo</th><th>Código</th><th>Perfil</th><th>Etapa</th><th>Semanas</th><th></th></tr></thead><tbody id="list"></tbody></table></div><br><button onclick="if(confirm('¿Vaciar toda la sesión?'))resetAll()">Vaciar sesión</button></details>
+<div id="report" hidden><h2 id="banner"></h2><section><div id="filters" class="filters"></div><br><button onclick="period=0;metric=-1;refresh(true)">Quitar filtros</button></section><div class="row period"><div id="terms"></div><strong id="total"></strong><button onclick="print()" id="pdf" hidden>Imprimir / PDF</button></div><div id="results"></div></div>
+<small>Uso interno. Los grupos pequeños pueden identificar a personas. Comparte únicamente informes agregados que preserven su privacidad.</small></main>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+<script>
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
+const roles=['Sin asignar','Docente','Tutor/a','Equipo directivo','Responsable DOP','Responsable DOE','PAS'],stages=['Sin asignar','Infantil','Primaria','Secundaria y Bachillerato','No procede'],dims=['Energía','Estrés','Motivación','Desconexión','Apoyo'],head=['Viernes',...dims,'Carga /100','Factores de carga','Ayudas'],keys=['role','stage','code'],labels=['Perfil','Etapa','Persona','Desde','Hasta']
+let people=[],seq=0,fake=false
+const opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+function add(name,rows,role=roles[0],stage=stages[0]){while(people.some(p=>p.code.toLowerCase()==='p'+String(seq+1).padStart(3,'0')))seq++;people.push({name,rows,role,stage,code:'P'+String(++seq).padStart(3,'0')})}
+const noStage=r=>['PAS','Equipo directivo'].includes(r)
+function read(buf){
+const book=XLSX.read(buf,{type:'array',sheets:0}),sheet=book.Sheets[book.SheetNames[0]]
+if(book.SheetNames.length!==1||!sheet||!sheet['!ref'])throw Error('Se necesita el Excel del centro.')
+let range=XLSX.utils.decode_range(sheet['!ref'])
+if(range.e.c>10||range.e.r>100)throw Error('Formato no admitido. Usa el Excel del centro sin diario privado.')
+let [h,...rows]=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',blankrows:false})
+const modern=JSON.stringify(h)===JSON.stringify([...head,'Cargo','Etapa'])
+if(!rows.length||(!modern&&JSON.stringify(h)!==JSON.stringify(head)))throw Error('Faltan datos o cabeceras del Radar JVS.')
+if(modern){
+let [role,stage]=rows[0].slice(9)
+if(![...roles.slice(1),'Responsable de departamento'].includes(role)||rows.some(r=>r[9]!==role||r[10]!==stage)||(noStage(role)?stage!=='':![...stages.slice(1,-1),'ESO','Bachillerato','FP','Varias etapas','Transversal','Otra'].includes(stage)))throw Error('Revisa el cargo y la etapa.')
+}
+let seen=new Set()
+for(let r of rows){
+let d=r[0],date=new Date(d+'T00:00:00Z')
+if(!/^\d{4}-\d\d-\d\d$/.test(d)||date.getUTCDay()!==5||date.toISOString().slice(0,10)!==d||seen.has(d)||d<'2026-09-04'||d>'2027-06-18')throw Error('Viernes incorrecto o repetido.')
+seen.add(d)
+if(!r.slice(1,6).every((x,i)=>i===4&&x===''||Number.isInteger(x)&&x>=1&&x<=5)||r[6]!==Math.round((9-r[1]+r[2]-r[3])*100/12)||r.slice(7,9).some(x=>typeof x!=='string'||x.length>500))throw Error('Valores incompatibles en '+d)
+}
+return rows.sort((a,b)=>a[0].localeCompare(b[0]))
+}
+$('pick').onchange=async e=>{
+let files=[...e.target.files];e.target.value=''
+if(!window.XLSX){$('msg').textContent='No se pudo cargar el lector de Excel. Comprueba tu conexión y recarga la página.';return}
+if(fake)resetAll()
+let errors=[],n=0
+for(let f of files)try{
+if(f.size>2000000)throw Error('Supera 2 MB.')
+let rows=read(await f.arrayBuffer())
+if(people.some(p=>JSON.stringify(p.rows)===JSON.stringify(rows))&&!confirm(f.name+' coincide con un historial ya cargado. ¿Es otra persona distinta?'))continue
+let [role,stage]=rows[0].slice(9)
+if(['ESO','Bachillerato'].includes(stage))stage=stages[3]
+if(stage&&!stages.includes(stage))stage=stages[0]
+if(role==='Responsable de departamento'){role=roles[0];errors.push(f.name+' · Selecciona Responsable DOP o Responsable DOE.')}
+add(f.name,rows,role,noStage(role)?'No procede':stage);n++
+}catch(err){errors.push(f.name+' · '+err.message)}
+$('msg').textContent=n+' archivos añadidos. '+errors.join('\n')
+$('files').open=true;render()
+}
+function resetAll(){people=[];seq=0;fake=false;$('msg').textContent='';render()}
+function edit(i,k,el){
+let v=el.value.trim()
+if(k==='code'&&(!v||people.some((p,j)=>j!==i&&p.code.toLowerCase()===v.toLowerCase()))){el.value=people[i].code;alert('Usa un código único.');return}
+people[i][k]=v;el.value=v
+if(k==='role'){
+if(noStage(v))people[i].stage='No procede'
+else if(people[i].stage==='No procede')people[i].stage=stages[0]
+return render()
+}
+refresh()
+}
+function render(){
+$('empty').hidden=!!people.length;$('files').hidden=$('pdf').hidden=$('report').hidden=!people.length
+$('count').textContent='Archivos y clasificación ('+people.length+')'
+$('list').innerHTML=people.map((p,i)=>'<tr><td>'+esc(p.name)+'</td>'+['code','role','stage'].map(k=>'<td>'+(['role','stage'].includes(k)?`<select ${k==="stage"&&noStage(p.role)?"disabled":""} onchange="edit(${i},'${k}',this)">${opts(k==='role'?roles:noStage(p.role)?['No procede']:stages.slice(0,-1),p[k])}</select>`:`<input maxlength="50" value="${esc(p[k])}" placeholder="Sin asignar" onchange="edit(${i},'${k}',this)">`)+'</td>').join('')+'<td>'+p.rows.length+'</td><td><button onclick="people.splice('+i+',1);render()">Eliminar</button></td></tr>').join('')
+refresh(true)
+}
+const val=(p,k)=>p[k]||'Sin asignar',unique=a=>[...new Set(a)].sort(),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,fmt=x=>x==null?'—':x.toFixed(1).replace('.',',')
+function refresh(clear=false){
+if(clear){period=0;metric=-1}
+let dates=unique(people.flatMap(p=>p.rows.map(r=>r[0])))
+$('filters').innerHTML=labels.map((l,i)=>'<label>'+l+'<select id="f'+i+'" onchange="draw()"><option value="">'+(i<keys.length?'Todos':'Todo el curso')+'</option>'+opts(i<keys.length?unique(people.map(p=>val(p,keys[i]))):dates,clear?'':$('f'+i)?.value)+'</select></label>').join('')
+draw()
+}
+const score=(a,j)=>avg(a.map(p=>avg(p.rows.map(r=>r[j]).filter(Number.isFinite))).filter(Number.isFinite))
+function bars(a,max){return a.map(([l,x])=>'<div class="bar"><span>'+esc(l)+'</span><div><i style="width:'+100*x/max+'%"></i></div><b>'+fmt(x)+'</b></div>').join('')||'Sin respuestas'}
+function mentions(rows,j){
+const counts=new Map()
+for(const r of rows)for(const x of new Set(r[j].split(',').map(t=>t.trim()).filter(Boolean)))counts.set(x,(counts.get(x)||0)+1)
+return [...counts].sort((a,b)=>b[1]-a[1])
+}
+function analysis(a,rows,dates){
+const date=d=>d.split('-').reverse().join('/'),first=dates[0],last=dates.at(-1)
+const pairs=a.map(p=>[p.rows.find(r=>r[0]===first),p.rows.find(r=>r[0]===last)]).filter(pair=>pair.every(Boolean))
+let change='Selecciona al menos dos semanas para comparar la carga.'
+if(first!==last){
+change='Nadie respondió en ambas fechas. No se puede comparar la evolución del mismo grupo.'
+if(pairs.length){
+let start=avg(pairs.map(r=>r[0][6])),end=avg(pairs.map(r=>r[1][6])),diff=end-start
+change='Entre el '+date(first)+' y el '+date(last)+', la carga media '+(diff===0?'se mantuvo en '+fmt(start): (diff>0?'subió':'bajó')+' de '+fmt(start)+' a '+fmt(end))+' sobre 100. Participantes con datos en ambas fechas: '+pairs.length+' de '+a.length+'.'
+}}
+const factors=mentions(rows,7),helps=mentions(rows,8)
+function top(items){
+if(!items.length)return 'Sin menciones en los registros seleccionados.'
+let n=items[0][1],ties=items.filter(x=>x[1]===n)
+return ties.map(x=>esc(x[0])).join(' · ')+' — '+n+' de '+rows.length+' registros ('+fmt(n*100/rows.length)+' %)'+(ties.length>1?' por opción.':'.')
+}
+const high=rows.filter(r=>r[6]>=75).length
+const actions=new Map([['Tiempo','Revisad qué tareas coinciden en las semanas de mayor carga y qué plazos se pueden escalonar.'],['Burocracia','Identificad un trámite duplicado y probad a simplificarlo durante dos semanas.'],['Reuniones','Revisad qué reuniones pueden acortarse o sustituirse por una comunicación escrita.'],['Evaluaciones','Comprobad si coinciden entregas y sesiones de evaluación y valorad repartirlas en el calendario.']])
+let action=factors.length?(factors.filter(x=>x[1]===factors[0][1]).length===1&&actions.get(factors[0][0])||'Preguntad al equipo qué cambio concreto ayudaría a reducir los factores más mencionados.'):'Recoged más información sobre los factores de carga antes de proponer cambios.'
+if(a.length<3)action='Hay menos de tres personas en esta selección. Amplía el grupo antes de compartir resultados o sacar conclusiones sobre el equipo.'
+return '<section class="reading"><h2>Análisis de resultados</h2><p>La carga media es de <b>'+fmt(score(a,6))+' sobre 100</b>. En '+high+' de '+rows.length+' registros ('+fmt(100*high/rows.length)+' %) la carga alcanzó o superó los 75 puntos.</p><div class="grid">'+[['Evolución de la carga',change],['Respuestas sobre bienestar',dims.map((l,i)=>l+' '+fmt(score(a,i+1))).join(' · ')+'. Escala de 1 a 5. Respuestas sobre apoyo: '+rows.filter(r=>Number.isFinite(r[5])).length+'.'],['Factores de carga más citados',top(factors)],['Ayudas más citadas',top(helps)]].map(([l,t])=>'<article><b>'+l+'</b><p>'+t+'</p></article>').join('')+'</div><b>Propuesta para Dirección</b><p>'+action+'</p><small>El umbral de 75 es una referencia del calendario del Radar. Las menciones describen percepciones y no demuestran causalidad. Cada registro corresponde a una persona en una semana.</small></section>'
+}
+let period=0,metric=-1
+const periods=['Curso','1.º trimestre','2.º trimestre','3.º trimestre'],term=d=>d<'2027'?1:d<'2027-04'?2:3
+const inks=['#841b30','#976500','#ae2845','#307865','#5959a9'],titles=['Carga percibida',...dims.slice(0,4)],cols=[6,1,2,3,4]
+function choose(i){metric=i;draw();document.querySelectorAll('.tile')[i===0?0:i]?.focus({preventScroll:true})}
+function dashboard(a,rows,dates){
+const single=metric!==-1,series=single?[metric]:[1,2,3,4],max=metric===0?100:5,min=metric===0?0:1
+const weeks=dates.map(d=>rows.filter(r=>r[0]===d)),weekly=weeks.map(rs=>cols.map(j=>avg(rs.map(r=>r[j]))))
+const short=d=>d.slice(5).split('-').reverse().join('/'),last=dates.length-1
+let html='<div class="row guide"><span>Selecciona una tarjeta para ver su evolución semanal.</span><button class="'+(!single?'active':'')+'" onclick="metric=-1;draw()">Vista general</button></div><div class="cards">'
+titles.forEach((t,i)=>{const n=score(a,cols[i]),m=i?5:100;html+='<button class="tile" aria-pressed="'+(metric===i)+'" style="--ink:'+inks[i]+'" onclick="choose('+i+')">'+t+'<em>'+fmt(n)+' <small>/ '+m+'</small></em><i><i style="width:'+100*n/m+'%"></i></i></button>'})
+const support=score(a,5),selected=single?metric:2
+html+='</div><section class="summary"><div class="row"><b>'+dates.length+(last?' semanas':' semana')+' con datos</b><span>Apoyo mensual · '+(support==null?'Sin respuestas':fmt(support)+' / 5')+'</span></div><p>Última semana visible, '+short(dates[last])+'. '+titles[selected]+' · <b>'+fmt(weekly[last][selected])+' sobre '+(selected?5:100)+'</b>.</p></section>'
+html+='<section class="plot"><div class="row"><h2>Evolución semanal</h2><small>Escala de '+min+' a '+max+'</small></div><div class="legend">'+series.map(i=>'<span><i style="background:'+inks[i]+'"></i>'+titles[i]+'</span>').join('')+'</div>'
+const W=1200,x=i=>last?55+i*1110/last:600,y=n=>22+218*(max-n)/(max-min)
+let svg='<svg role="img" aria-label="Evolución semanal de '+series.map(i=>titles[i]).join(', ')+'" viewBox="0 0 1200 290">'
+for(let n=min;n<=max;n+=max===5?1:25)svg+='<path d="M50 '+y(n)+'H1175" stroke="#e8dfd9"/><text x="38" y="'+(y(n)+6)+'" text-anchor="end" fill="#72656c">'+n+'</text>'
+for(let i of series)svg+='<polyline fill="none" stroke="'+inks[i]+'" stroke-width="3.5" points="'+weekly.map((w,k)=>x(k)+','+y(w[i])).join(' ')+'"/>'+weekly.map((w,k)=>'<circle cx="'+x(k)+'" cy="'+y(w[i])+'" r="6" fill="'+inks[i]+'" stroke="white"/>').join('')
+dates.forEach((d,k)=>{
+let tip=short(d)+' · '+weeks[k].length+' resp. · '+series.map(i=>titles[i]+' '+fmt(weekly[k][i])).join(' · ')
+if(k===last||k%Math.ceil(dates.length/15)===0&&last-k>=Math.ceil(dates.length/15))svg+='<text x="'+x(k)+'" y="273" text-anchor="middle" fill="#685e64">'+short(d)+'</text>'
+let width=last?1110/last:1100
+svg+='<rect tabindex="0" role="button" aria-label="'+tip+'" onfocus="showWeek(this)" onpointerenter="showWeek(this)" onclick="showWeek(this)" fill="transparent" x="'+(x(k)-width/2)+'" width="'+width+'" height="285"/>'
+})
+return html+'<div class="scroll">'+svg+'</svg></div><output id="weekInfo">Toca una semana para consultar sus valores.</output></section>'
+}
+function showWeek(el){$('weekInfo').textContent=el.getAttribute('aria-label')}
+function draw(){
+let f=labels.map((_,i)=>$('f'+i).value),a=people.filter(p=>keys.every((k,i)=>!f[i]||f[i]===val(p,k))).map(p=>({...p,rows:p.rows.filter(r=>(!period||term(r[0])===period)&&(!f[3]||r[0]>=f[3])&&(!f[4]||r[0]<=f[4]))})).filter(p=>p.rows.length),rows=a.flatMap(p=>p.rows),dates=unique(rows.map(r=>r[0]))
+$('banner').textContent=fake?'Demostración · Datos ficticios':'Resultados de la selección'
+$('terms').innerHTML=periods.map((t,i)=>'<button class="'+(period===i?'active':'')+'" aria-pressed="'+(period===i)+'" onclick="period='+i+';draw()">'+t+'</button>').join('')
+$('total').textContent=periods[period]+' · '+a.length+(a.length===1?' informe':' informes')
+if(!a.length){$('results').innerHTML='<section>Sin datos para estos filtros. Revisa las fechas o quita los filtros.</section>';return}
+let html=dashboard(a,rows,dates)+analysis(a,rows,dates)+'<p>Cada informe corresponde a una persona. Las medias del periodo dan el mismo peso a cada persona. Se omiten las respuestas en blanco.</p>'
+keys.forEach((k,i)=>{html+='<section class="'+(k==='code'?'personal':'')+'"><h2>'+labels[i]+'</h2><div class="scroll"><table><tr>'+[labels[i],'Personas','Registros','Carga',...dims].map(l=>'<th>'+l+'</th>').join('')+'</tr>'+unique(a.map(p=>val(p,k))).map(l=>{let b=a.filter(p=>val(p,k)===l);return '<tr><td>'+esc(l)+'</td><td>'+b.length+'</td><td>'+b.flatMap(p=>p.rows).length+'</td>'+[6,1,2,3,4,5].map(j=>'<td>'+fmt(score(b,j))+'</td>').join('')+'</tr>'}).join('')+'</table></div></section>'})
+html+='<div class="grid">'+[7,8].map(j=>{let m=mentions(rows,j);return '<section><h2>'+head[j]+'</h2><small>% de registros que lo mencionan</small>'+bars([...m].sort((a,b)=>b[1]-a[1]).map(([l,n])=>[l,100*n/rows.length]),100)+'</section>'}).join('')+'</div>'
+$('results').innerHTML=html
+}
+function demo(){
+resetAll();fake=true
+for(let i=0;i<8;i++)add('Ejemplo '+(i+1),'0904 0911 0918 0925 1002 1016 1023 1030 1106 1113 1120 1127 1204 1211 1218 0108 0115 0129 0205 0212 0219 0226 0305 0312 0409 0416 0423 0430 0507 0514 0521 0528 0604 0611 0618'.split(' ').map((d,j)=>{let e=2+(i+j)%4,s=1+(i+2*j)%5,m=3+i%3;return [(d>='0901'?'2026-':'2027-')+d.slice(0,2)+'-'+d.slice(2),e,s,m,2+j%4,j%4===0?3+i%3:'',Math.round((9-e+s-m)*100/12),i%2?'Tiempo, Reuniones':'Burocracia',j%3?'Compañerismo':'Autonomía']}),roles[[1,2,1,2,3,4,5,6][i]],stages[[1,2,3,3,4,2,3,4][i]])
+$('files').open=false;render()
+}
+</script></html>
