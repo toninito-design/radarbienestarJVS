@@ -4,9 +4,51 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5f2;color:#332830;font:15px/1.5 system-ui}main,header{width:min(1140px,93%);margin:auto}header,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:21px 0;border-bottom:1px solid #ded8d6}b,a,h3{color:#881630}a{text-decoration:none}strong{background:#881630;color:white;padding:8px 11px;border-radius:10px}h1{font-size:clamp(28px,5vw,41px);letter-spacing:-1.6px;margin:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:12px;letter-spacing:2px;margin:0}p{margin:6px 0 14px}small,label,p{color:#675d62}label,small{font-size:13px}section,details{background:white;border:1px solid #e6dfdc;border-radius:17px;padding:21px;margin-bottom:16px;min-width:0}button,input,select{background:white;font:inherit;color:inherit;padding:10px;border:1px solid #dcd3d5;border-radius:9px;max-width:100%}select,input{display:block;width:100%;margin-top:5px;color:#332830}button,summary,select{cursor:pointer}button,summary{font-weight:600}button:hover{border-color:#881630}.primary{background:#881630;color:white;padding:13px 20px}.grid,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}.stat{font-size:32px;font-weight:650;letter-spacing:-1px}.bar{margin:15px 0;flex-wrap:nowrap}.bar span{width:37%;overflow-wrap:anywhere}.bar div{flex:1;background:#f1eeec;border-radius:8px}.bar i{display:block;height:10px;border-radius:8px;background:#24776e}.bar b{min-width:44px;text-align:right}.scroll{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #eee}td input,td select{min-width:145px}summary{color:#881630}#msg{white-space:pre-line;color:#881630}main{padding:32px 0}#empty{text-align:center;padding:56px 18px;border:2px dashed #dbc8cb}svg{display:block;margin:auto auto 15px}#report section{break-inside:avoid}
 @media print{ .personal,header a,button,details,#msg,#intro,#empty{display:none!important}body{background:white;font-size:12px}.filters{display:flex;flex-wrap:wrap}section{padding:10px}#results .grid{display:block}#results .grid section div[style]{max-height:none!important;overflow:visible!important}td,th{padding:4px}.scroll{overflow:visible}*{print-color-adjust:exact}}
+
+body{color:#302935;font:clamp(16px,1.08vw,19px)/1.5 "Segoe UI",Arial,sans-serif;background:#f8f6f3}
+main,header{width:95%;max-width:1800px;margin:auto;padding:0}
+.mast{background:white;border-bottom:1px solid #ece3de}
+header{border:0;padding:clamp(14px,1.15vw,21px) 0;flex-wrap:nowrap}
+.identity{display:flex;align-items:center;gap:1em;font-size:clamp(15px,1.34vw,24px);font-weight:bold;line-height:1.4}
+.identity strong{background:#841b30;font:bold 1.5em Georgia,serif;letter-spacing:-.06em;width:2.68em;height:2.04em;display:grid;place-items:center;padding:0;border-radius:.5em .5em .5em .08em}
+.identity span{display:block;color:#716777;font-size:.9em;font-weight:400}
+.identity a{color:inherit}.identity a:hover{text-decoration:underline}
+header button{font-size:clamp(16px,1.24vw,22px);font-weight:500;white-space:nowrap;color:#594451;border-radius:.8em;padding:.7em 1em;border-color:#e8dddc}
+button:hover{background:#faf0ef}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:clamp(22px,2vw,36px);background:#70182e;padding:clamp(28px,2.25vw,42px) 2.7%;margin:clamp(18px,1.7vw,31px) 0;color:white}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-1}
+.hero h3{color:#ffdc8c;font-size:clamp(13px,1.02vw,18px);letter-spacing:.15em}
+.hero h1{font:normal clamp(38px,3.35vw,62px)/1.13 Georgia,serif;letter-spacing:-.045em;margin:.16em 0 .26em;-webkit-text-stroke:.012em}
+.hero p{font-size:clamp(17px,1.34vw,24px);margin:0;color:white}
+section,details,#empty{border:1px solid #eadfdc;border-radius:22px;padding:clamp(20px,2vw,36px)}
+h2{font:bold 1.5em Georgia,serif;color:#70182e}
+.bar i{background:#a44356}label,small{font-size:.87em}
+#pdf{float:right;margin-left:12px}#msg{clear:both}#intro{margin-bottom:24px}
+@media(max-width:760px){main,header{width:92%}.identity{font-size:14px;gap:8px}.identity strong{font-size:19px}.identity b{display:block}.identity span{font-size:12px}header button{font-size:14px;padding:10px}.hero{padding:24px 20px 116px}.hero svg{inset:auto 0 0 auto;width:165%;height:125px;mask-image:linear-gradient(transparent,black 30%)}.hero h1{font-size:clamp(29px,8.5vw,39px)}.hero p{font-size:16px}.hero h3{font-size:12px}#pdf{float:none;margin:0 0 15px}}
+@media(max-width:390px){.identity strong{font-size:16px}.identity{font-size:12px}header{gap:4px}header button{font-size:13px;padding:8px}}
+@media print{.hero{padding:14px}.hero h1{font-size:28px}.hero p,.hero svg{display:none}.identity a{display:inline}}
 </style>
-<header><div><strong>JVS</strong>　 Radar de Bienestar</div><a href="./">Ir al radar personal ↗</a></header>
-<main><div class="row" style="margin-bottom:20px"><div><h3>DIRECCIÓN · 2026 / 27</h3><h1>Bienestar del centro</h1></div><div class="bar"><button onclick="print()" id="pdf" hidden>Imprimir / PDF</button><button class="primary" onclick="pick.click()">＋ Importar Excel</button></div></div>
+<div class="mast"><header><div class="identity"><strong>JVS</strong><div><a href="./" title="Ir al radar personal">Radar de Bienestar</a> <b>/ Dirección</b><span>Julio Verne School</span></div></div><button onclick="document.getElementById('pick').click()">Importar lote</button></header></div>
+<main><div class="hero">
+<svg aria-hidden="true" viewBox="0 0 1695 230" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aa4459"/><stop offset="1" stop-color="#edb77b"/></linearGradient>
+<linearGradient id="fade"><stop offset=".38" stop-color="#70182e"/><stop offset=".8" stop-color="#70182e" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0L19 43 8 39 32 72 16 67 44 106H-44L-16 67 -32 72 -8 39 -19 43Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H1695V230H0Z"/>
+<ellipse cx="1383" cy="97" rx="79" ry="60" fill="#f9dc90"/>
+<path fill="#cd7c68" d="M980 150L1203 62 1286 118 1374 134 1551 72 1695 126V230H980Z"/>
+<path fill="#a64956" d="M555 102L970 52Q1190 151 1378 153L1695 83V230H555Z"/>
+<path fill="#7e243e" d="M530 230Q799 42 1210 155T1695 115V230Z"/>
+<path fill="#4e192d" d="M480 230Q792 123 1120 194T1695 112V230Z"/>
+<path fill="#f8cb8e" d="M1378 153Q1224 165 1369 176Q1423 186 1240 230H1120Q1435 191 1315 176Q1265 162 1378 153"/>
+<g fill="#4e192d"><use href="#pine" transform="translate(1002 143) scale(0.46)"/><use href="#pine" transform="translate(1027 119) scale(0.7)"/><use href="#pine" transform="translate(1052 97) scale(1)"/><use href="#pine" transform="translate(1098 143) scale(0.54)"/><use href="#pine" transform="translate(1510 139) scale(0.75)"/><use href="#pine" transform="translate(1533 107) scale(1)"/><use href="#pine" transform="translate(1561 143) scale(0.62)"/><use href="#pine" transform="translate(1590 110) scale(0.78)"/><use href="#pine" transform="translate(1629 72) scale(1)"/><use href="#pine" transform="translate(1667 105) scale(0.8)"/><use href="#pine" transform="translate(1690 73) scale(1)"/></g>
+<path fill="#4e192d" d="M1490 230L1580 188 1695 113V230Z"/>
+<path stroke="#672034" stroke-width="3" fill="none" d="M1203 38q14 0 20 8q5-11 20-11M1265 60q11 0 16 6q4-8 15-9M1271 23q8 0 13 6q2-6 10-8"/>
+<path fill="url(#fade)" d="M0 0H1695V230H0Z"/>
+</svg><h3>DIRECCIÓN　 /　 2026–2027</h3><h1>Bienestar del equipo</h1><p>Analiza los informes semanales de tu equipo.</p></div>
+<button onclick="print()" id="pdf" hidden>Imprimir / PDF</button>
 <input type="file" id="pick" hidden multiple accept=".xlsx" style="display:none">
 <p id="intro">Selecciona los archivos <b>JVS-centro.xlsx</b> de una o varias personas. Los datos se procesan solo en esta pestaña y se pierden al recargarla. Conserva los originales en un lugar seguro.</p>
 <div id="msg" role="status"></div>
