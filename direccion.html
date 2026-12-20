@@ -27,7 +27,7 @@ h2{font:bold 1.5em Georgia,serif;color:#70182e}
 @media(max-width:760px){main,header{width:92%}.identity{font-size:14px;gap:8px}.identity strong{font-size:19px}.identity b{display:block}.identity span{font-size:12px}header button{font-size:14px;padding:10px}.hero{padding:24px 20px 116px}.hero svg{inset:auto 0 0 auto;width:165%;height:125px;mask-image:linear-gradient(transparent,black 30%)}.hero h1{font-size:clamp(29px,8.5vw,39px)}.hero p{font-size:16px}.hero h3{font-size:12px}#pdf{float:none;margin:0 0 15px}}
 @media(max-width:390px){.identity strong{font-size:16px}.identity{font-size:12px}header{gap:4px}header button{font-size:13px;padding:8px}}
 @media print{.hero{padding:14px}.hero h1{font-size:28px}.hero p,.hero svg{display:none}.identity a{display:inline}}
-.reading{border-top:5px solid #841b30;overflow-wrap:anywhere}.reading article{padding:16px;background:#faf6f3;border-radius:14px}.reading article:nth-child(4){background:#eff6f2}.reading article:nth-child(4) b{color:#246254}.reading p{margin:5px 0}.reading .grid{margin:16px 0}.reading small{display:block;margin-top:12px}@media print{#results .reading{break-inside:auto}.reading article{break-inside:avoid;margin:6px 0}}</style>
+</style>
 <div class="mast"><header><div class="identity"><strong>JVS</strong><div><a href="./" title="Ir al radar personal">Radar de Bienestar</a> <b>/ Dirección</b><span>Julio Verne School</span></div></div><button onclick="document.getElementById('pick').click()">Importar lote</button></header></div>
 <main><div class="hero">
 <svg aria-hidden="true" viewBox="0 0 1695 230" preserveAspectRatio="none">
@@ -129,42 +129,14 @@ draw()
 }
 const score=(a,j)=>avg(a.map(p=>avg(p.rows.map(r=>r[j]).filter(Number.isFinite))).filter(Number.isFinite))
 function bars(a,max){return a.map(([l,x])=>'<div class="bar"><span>'+esc(l)+'</span><div><i style="width:'+100*x/max+'%"></i></div><b>'+fmt(x)+'</b></div>').join('')||'Sin respuestas'}
-function mentions(rows,j){
-const counts=new Map()
-for(const r of rows)for(const x of new Set(r[j].split(',').map(t=>t.trim()).filter(Boolean)))counts.set(x,(counts.get(x)||0)+1)
-return [...counts].sort((a,b)=>b[1]-a[1])
-}
-function analysis(a,rows,dates){
-const date=d=>d.split('-').reverse().join('/'),first=dates[0],last=dates.at(-1)
-const pairs=a.map(p=>[p.rows.find(r=>r[0]===first),p.rows.find(r=>r[0]===last)]).filter(pair=>pair.every(Boolean))
-let change='Selecciona al menos dos semanas para comparar la carga.'
-if(first!==last){
-change='Nadie respondió en ambas fechas. No se puede comparar la evolución del mismo grupo.'
-if(pairs.length){
-let start=avg(pairs.map(r=>r[0][6])),end=avg(pairs.map(r=>r[1][6])),diff=end-start
-change='Entre el '+date(first)+' y el '+date(last)+', la carga media '+(diff===0?'se mantuvo en '+fmt(start): (diff>0?'subió':'bajó')+' de '+fmt(start)+' a '+fmt(end))+' sobre 100. Participantes con datos en ambas fechas: '+pairs.length+' de '+a.length+'.'
-}}
-const factors=mentions(rows,7),helps=mentions(rows,8)
-function top(items){
-if(!items.length)return 'Sin menciones en los registros seleccionados.'
-let n=items[0][1],ties=items.filter(x=>x[1]===n)
-return ties.map(x=>esc(x[0])).join(' · ')+' — '+n+' de '+rows.length+' registros ('+fmt(n*100/rows.length)+' %)'+(ties.length>1?' por opción.':'.')
-}
-const high=rows.filter(r=>r[6]>=75).length
-const actions=new Map([['Tiempo','Revisad qué tareas coinciden en las semanas de mayor carga y qué plazos se pueden escalonar.'],['Burocracia','Identificad un trámite duplicado y probad a simplificarlo durante dos semanas.'],['Reuniones','Revisad qué reuniones pueden acortarse o sustituirse por una comunicación escrita.'],['Evaluaciones','Comprobad si coinciden entregas y sesiones de evaluación y valorad repartirlas en el calendario.']])
-let action=factors.length?(factors.filter(x=>x[1]===factors[0][1]).length===1&&actions.get(factors[0][0])||'Preguntad al equipo qué cambio concreto ayudaría a reducir los factores más mencionados.'):'Recoged más información sobre los factores de carga antes de proponer cambios.'
-if(a.length<3)action='Hay menos de tres personas en esta selección. Amplía el grupo antes de compartir resultados o sacar conclusiones sobre el equipo.'
-return '<section class="reading"><h2>Análisis de resultados</h2><p>La carga media es de <b>'+fmt(score(a,6))+' sobre 100</b>. En '+high+' de '+rows.length+' registros ('+fmt(100*high/rows.length)+' %) la carga alcanzó o superó los 75 puntos.</p><div class="grid">'+[['Evolución de la carga',change],['Respuestas sobre bienestar',dims.map((l,i)=>l+' '+fmt(score(a,i+1))).join(' · ')+'. Escala de 1 a 5. Respuestas sobre apoyo: '+rows.filter(r=>Number.isFinite(r[5])).length+'.'],['Factores de carga más citados',top(factors)],['Ayudas más citadas',top(helps)]].map(([l,t])=>'<article><b>'+l+'</b><p>'+t+'</p></article>').join('')+'</div><b>Propuesta para Dirección</b><p>'+action+'</p><small>El umbral de 75 es una referencia del calendario del Radar. Las menciones describen percepciones y no demuestran causalidad. Cada registro corresponde a una persona en una semana.</small></section>'
-}
 function draw(){
 let f=labels.map((_,i)=>$('f'+i).value),a=people.filter(p=>keys.every((k,i)=>!f[i]||f[i]===val(p,k))).map(p=>({...p,rows:p.rows.filter(r=>(!f[3]||r[0]>=f[3])&&(!f[4]||r[0]<=f[4]))})).filter(p=>p.rows.length),rows=a.flatMap(p=>p.rows),dates=unique(rows.map(r=>r[0]))
 $('banner').textContent=fake?'Demostración · Datos ficticios':'Resultados de la selección'
 if(!a.length){$('results').innerHTML='<section>Sin datos para estos filtros. Revisa las fechas o quita los filtros.</section>';return}
 let html='<section class="filters">'+['Personas','Registros','Semanas','Carga media / 100'].map((l,i)=>'<div>'+l+'<div class="stat">'+[a.length,rows.length,dates.length,fmt(score(a,6))][i]+'</div></div>').join('')+'</section><p>Cada persona pesa lo mismo en las medias del periodo. El apoyo sin respuesta se excluye. Una carga mayor indica más carga percibida.</p>'
-html+=analysis(a,rows,dates)
 html+='<div class="grid"><section><h2>Indicadores · 1 a 5</h2>'+bars(dims.map((l,i)=>[l,score(a,i+1)]),5)+'</section><section><h2>Carga semanal · sobre 100</h2><div style="max-height:300px;overflow:auto">'+bars(dates.map(d=>{let b=rows.filter(r=>r[0]===d);return [d.slice(5).split('-').reverse().join('/')+' · '+b.length+' pers.',avg(b.map(r=>r[6]))]}),100)+'</div></section></div>'
 keys.forEach((k,i)=>{html+='<section class="'+(k==='code'?'personal':'')+'"><h2>'+labels[i]+'</h2><div class="scroll"><table><tr>'+[labels[i],'Personas','Registros','Carga',...dims].map(l=>'<th>'+l+'</th>').join('')+'</tr>'+unique(a.map(p=>val(p,k))).map(l=>{let b=a.filter(p=>val(p,k)===l);return '<tr><td>'+esc(l)+'</td><td>'+b.length+'</td><td>'+b.flatMap(p=>p.rows).length+'</td>'+[6,1,2,3,4,5].map(j=>'<td>'+fmt(score(b,j))+'</td>').join('')+'</tr>'}).join('')+'</table></div></section>'})
-html+='<div class="grid">'+[7,8].map(j=>{let m=mentions(rows,j);return '<section><h2>'+head[j]+'</h2><small>% de registros que lo mencionan</small>'+bars([...m].sort((a,b)=>b[1]-a[1]).map(([l,n])=>[l,100*n/rows.length]),100)+'</section>'}).join('')+'</div>'
+html+='<div class="grid">'+[7,8].map(j=>{let m=new Map;for(let r of rows)for(let s of new Set(r[j].split(',').map(x=>x.trim()).filter(Boolean)))m.set(s,(m.get(s)||0)+1);return '<section><h2>'+head[j]+'</h2><small>% de registros que lo mencionan</small>'+bars([...m].sort((a,b)=>b[1]-a[1]).map(([l,n])=>[l,100*n/rows.length]),100)+'</section>'}).join('')+'</div>'
 $('results').innerHTML=html
 }
 function demo(){
